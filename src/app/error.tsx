@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { GlassSurface } from "@moerat/liquid-glass/react";
 import { RotateCcw } from "@/components/shared/site-icons";
 
 export default function ErrorBoundary({
@@ -24,15 +24,16 @@ export default function ErrorBoundary({
           {error.message || "An unexpected error occurred while loading this page."}
         </p>
         <div className="pt-4">
-          <Button
+          <GlassSurface
+            as="button"
+            type="button"
             onClick={() => reset()}
-            variant="outline"
-            size="sm"
-            className="gap-2 font-sans text-xs"
+            radius="capsule"
+            className="glass inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-4 text-xs active:scale-95"
           >
             <RotateCcw className="size-3.5" />
             Try again
-          </Button>
+          </GlassSurface>
         </div>
       </div>
     </main>

@@ -11,6 +11,9 @@ importers:
       '@dishant0406/dev-to':
         specifier: ^1.0.4
         version: 1.0.4
+      '@moerat/liquid-glass':
+        specifier: 0.1.0
+        version: 0.1.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
       '@solar-icons/react':
         specifier: ^2.7.0
         version: 2.7.0(@types/react@19.2.14)(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
@@ -59,9 +62,6 @@ importers:
       three:
         specifier: ^0.187.0
         version: 0.187.0
-      trazo-stickers:
-        specifier: ^0.2.1
-        version: 0.2.1(react@19.2.1)
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4
@@ -582,6 +582,17 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@moerat/liquid-glass@0.1.0':
+    resolution: {integrity: sha512-5VzV5LmA+1/Tx1IRSPkoRw7ip8nbbjn8Sg+jqm9Yxst3IATxvWj8+7ZEbUIXh/lShedn+XFl0YvF7N7h8YYFqg==}
+    peerDependencies:
+      react: '>=19.0.0'
+      react-dom: '>=19.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@napi-rs/wasm-runtime@0.2.12':
     resolution: {integrity: sha512-ZVWUcfwY4E/yPitQJl481FjFo3K22D6qF0DuFH6Y/nbnE11GY5uguDxZMGXPQ8WQ0128MXQD7TnfHyK4oWoIJQ==}
@@ -3154,17 +3165,6 @@ packages:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
     engines: {node: '>=8.0'}
 
-  trazo-stickers@0.2.1:
-    resolution: {integrity: sha512-hwvK3wU7gGoBzYAygWMEGhuMtbCTOpc4X66hHEpeaJCPMJazkxumk2skgp+GCCCK6+rP4Ase7xlmMsNzEyYFFA==}
-    peerDependencies:
-      react: '>=18.0.0'
-      vue: ^3.0.0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      vue:
-        optional: true
-
   ts-api-utils@2.4.0:
     resolution: {integrity: sha512-3TaVTaAv2gTiMB35i3FiGJaRfwb3Pyn/j3m/bfAvGe8FB7CF6u+LMYqYlDh7reQf7UNvoTvdfAqHGmPGOSsPmA==}
     engines: {node: '>=18.12'}
@@ -3184,6 +3184,7 @@ packages:
 
   tw-animate-css@1.4.0:
     resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
+    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -3688,6 +3689,11 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@moerat/liquid-glass@0.1.0(react-dom@19.2.1(react@19.2.1))(react@19.2.1)':
+    optionalDependencies:
+      react: 19.2.1
+      react-dom: 19.2.1(react@19.2.1)
 
   '@napi-rs/wasm-runtime@0.2.12':
     dependencies:
@@ -6499,10 +6505,6 @@ snapshots:
   to-regex-range@5.0.1:
     dependencies:
       is-number: 7.0.0
-
-  trazo-stickers@0.2.1(react@19.2.1):
-    optionalDependencies:
-      react: 19.2.1
 
   ts-api-utils@2.4.0(typescript@5.9.3):
     dependencies:

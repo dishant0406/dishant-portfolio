@@ -13,7 +13,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Sticker } from "trazo-stickers";
+import Image from "next/image";
 import { Star } from "@/components/shared/site-icons";
 import {
   githubRepoStickers,
@@ -93,7 +93,7 @@ type CalendarGridProps = {
   calendar: ActivityCalendar;
   selectedIndex: number;
   dayLabels: DayLabel[];
-  stickerByIndex: Map<number, (typeof githubRepoStickers)[number]>;
+  stickerByIndex: Map<number, string>;
   hintId: string;
   gridRef: React.RefObject<HTMLDivElement | null>;
   onPointerOver: (event: PointerEvent<HTMLDivElement>) => void;
@@ -140,7 +140,7 @@ const CalendarGrid = memo(function CalendarGrid({
             const index = column * 7 + row;
             const day = calendar.days[index];
             const label = dayLabels[index];
-            const stickerDef = stickerByIndex.get(index);
+            const sticker = stickerByIndex.get(index);
             return (
               <div
                 key={day.date}
@@ -163,16 +163,18 @@ const CalendarGrid = memo(function CalendarGrid({
                     data-count={day.count ?? "missing"}
                     className="group relative flex size-full cursor-pointer items-center justify-center rounded-full outline-none hover:z-10 focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-foreground"
                   >
-                    {stickerDef ? (
+                    {sticker ? (
                       <span
                         aria-hidden="true"
                         className="pointer-events-none flex size-3 shrink-0 items-center justify-center"
                       >
-                        <Sticker
-                          def={stickerDef}
-                          size={12}
+                        <Image
+                          alt=""
+                          src={sticker}
+                          width={12}
+                          height={12}
                           className="block size-full motion-safe:transition-transform motion-safe:duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-125"
-                          focusable="false"
+                          unoptimized
                         />
                       </span>
                     ) : (
@@ -241,7 +243,7 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
   );
 
   const stickerByIndex = useMemo(() => {
-    const map = new Map<number, (typeof githubRepoStickers)[number]>();
+    const map = new Map<number, string>();
     let rank = 0;
     for (let index = 0; index < calendar.days.length; index++) {
       if (calendar.days[index]?.newRepositories?.length) {
@@ -624,12 +626,7 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
         <span>{copy.more}</span>
         {stickerByIndex.size > 0 && (
           <span className="ml-2 flex items-center gap-1">
-            <Sticker
-              def={githubRepoStickers[0]}
-              size={12}
-              className="block shrink-0"
-              focusable="false"
-            />
+            <Image alt="" src={githubRepoStickers[0]} width={12} height={12} className="block shrink-0" unoptimized />
             {copy.newRepository}
           </span>
         )}

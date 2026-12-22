@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSurface } from "@moerat/liquid-glass/react";
 import { ArrowUp } from "@/components/shared/site-icons";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -31,17 +32,18 @@ export function BackToTop() {
   if (!visible) return null;
 
   return (
-    <button
+    <GlassSurface
+      as="button"
       type="button"
+      radius="capsule"
       aria-label={navigationConfig.backToTop}
       onClick={() => {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
       }}
-      className="fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-[60] flex size-11 items-center justify-center rounded-full bg-transparent text-muted-foreground opacity-100 hover:bg-transparent hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="glass fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-6 z-[60] flex size-11 cursor-pointer items-center justify-center rounded-full micro-transition active:scale-95 hover:[&>svg]:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <span className="liquid-glass pointer-events-none absolute size-[26.4px] rounded-full" />
-      <ArrowUp className="relative size-[16px]" />
-    </button>
+      <ArrowUp className="size-[16px]" />
+    </GlassSurface>
   );
 }

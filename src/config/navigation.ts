@@ -3,8 +3,6 @@ import type { SiteNavigationItem } from "@/config/types";
 
 export const navigationConfig = {
   label: "Site navigation",
-  menu: "Menu",
-  close: "Close menu",
   search: "Open command palette",
   backToTop: "Back to top",
   sitemap: "Sitemap",

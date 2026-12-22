@@ -1,10 +1,13 @@
 "use client";
 
+import { useGlassScene } from "@moerat/liquid-glass/react";
 import { useEffect, useRef } from "react";
 
 type Vec3 = [number, number, number];
 
 interface ModelCanvasProps {
+  /** True when glass controls float over this scene and should bend its live picture. */
+  feedsGlass?: boolean;
   /** A .glb file in /public. */
   url: string;
   className?: string;
@@ -44,8 +47,16 @@ export function ModelCanvas({
   modelPosition = [0, 0, 0],
   ambient = 1.6,
   sun = { color: 0xffe2b8, intensity: 1.8, position: [-30, 40, 20] },
+  feedsGlass = false,
 }: ModelCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glass = useGlassScene();
+
+  // Glass cannot see a canvas on its own. This feeds it the 3D frames. It costs a lot of speed,
+  // so only a scene that glass floats over asks for it.
+  useEffect(() => {
+    if (feedsGlass) return glass?.addSource(canvasRef.current!);
+  }, [glass, feedsGlass]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -61,10 +72,13 @@ export function ModelCanvas({
     ]).then(([THREE, { GLTFLoader }, { MeshoptDecoder }]) => {
       if (disposed) return;
 
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      // preserveDrawingBuffer: the glass copies this canvas later, so the frame must still be there.
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: feedsGlass });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+      // Asking the graphics card for shader errors makes the page wait for it.
+      renderer.debug.checkShaderErrors = false;
 
       const scene = new THREE.Scene();
       scene.add(new THREE.AmbientLight(0xffffff, ambient));
@@ -140,11 +154,14 @@ export function ModelCanvas({
 
       const loader = new GLTFLoader();
       loader.setMeshoptDecoder(MeshoptDecoder);
-      loader.load(url, (gltf) => {
+      loader.load(url, async (gltf) => {
+        const loaded = gltf.scene;
+        loaded.scale.setScalar(modelScale);
+        loaded.position.set(...modelPosition);
+        // Build the shaders in the background, so the first frame does not stall scrolling.
+        await renderer.compileAsync(loaded, camera, scene);
         if (disposed) return;
-        model = gltf.scene;
-        model.scale.setScalar(modelScale);
-        model.position.set(...modelPosition);
+        model = loaded;
         scene.add(model);
         if (playAnimations && gltf.animations.length) {
           mixer = new THREE.AnimationMixer(model);

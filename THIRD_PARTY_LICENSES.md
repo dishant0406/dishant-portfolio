@@ -1,7 +1,7 @@
 # Third-party licenses
 
 Parts of the interface code in `src/` are used under the MIT license below. The
-stickers come from the `trazo-stickers` and `stick-it-up` packages (MIT).
+stickers come from the `trazo-stickers` and `stick-it-up` packages (MIT). The `trazo-stickers` ones are saved as pictures in `public/images/stickers`, with their licence beside them.
 
 The interface icons come from the Solar icon set by 480 Design, licensed CC BY 4.0
 (https://github.com/480-Design/Solar-Icon-Set), through the `@solar-icons/react`

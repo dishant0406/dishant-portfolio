@@ -52,9 +52,10 @@ A section appears only when it has content. An empty list in the config hides it
 - Next.js 16 with the App Router, React 19 and TypeScript.
 - Tailwind CSS 4 for styles.
 - Three.js for the 3D scenes.
-- `motion` for animation, `cmdk` for the command palette and `radix-ui` for tooltips and popovers.
+- `motion` for animation, `cmdk` for the command palette and `radix-ui` for tooltips and dialogs.
+- `@moerat/liquid-glass` for the glass look on buttons and popups.
 - `next-themes` for the light and dark theme.
-- Solar icons (`@solar-icons/react`), plus `trazo-stickers` and `stick-it-up` for stickers.
+- Solar icons (`@solar-icons/react`), plus `stick-it-up` for stickers. The small sticker pictures in `public/images/stickers` were made from `trazo-stickers`.
 - The GitHub REST and GraphQL APIs for projects, insights and the graph.
 - The dev.to API for articles.
 - Docker, GitHub Actions and Google Cloud Run for deployment.
@@ -382,7 +383,7 @@ The full notices are in `THIRD_PARTY_LICENSES.md`. The footer of the site shows 
 - Header landscape: "landscape forest & mountains" by dasy444, CC BY 4.0.
 - Footer Earth: "Earth cartoon" by onirix, CC BY 4.0.
 - Icons: the Solar icon set by 480 Design, CC BY 4.0.
-- Stickers: the `trazo-stickers` and `stick-it-up` packages, MIT.
+- Stickers: the `trazo-stickers` and `stick-it-up` packages, MIT. The licence for the pictures in `public/images/stickers` is in that folder.
 - Parts of the interface code are used under the MIT license. The notice is in `THIRD_PARTY_LICENSES.md`.
 
 The rest of this project is private and belongs to Dishant Sharma.

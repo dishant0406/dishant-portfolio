@@ -11,7 +11,7 @@ import { MOTION_EASE } from "@/lib/motion";
 import { motion, type Variants } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useHaptic } from "react-haptic";
-import { Earth } from "trazo-stickers";
+import Image from "next/image";
 import { PeaceHandSticker } from "stick-it-up";
 
 // Keep blur on the text itself, so the banner and section shell stay sharp.
@@ -199,12 +199,13 @@ export function Hero() {
                   variants={textVariants}
                   custom={0.16}
                 >
-                  <Earth
-                    size={18}
-                    style={{ display: "block" }}
+                  <Image
+                    alt=""
+                    src="/images/stickers/earth.webp"
+                    width={18}
+                    height={18}
                     className="shrink-0 transition-transform duration-300 ease-out motion-safe:group-hover:rotate-12 motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:rotate-12 motion-safe:group-focus-visible:scale-110 motion-reduce:transition-none"
-                    aria-hidden="true"
-                    focusable="false"
+                    unoptimized
                   />
                   <span className="inline-block font-sans">
                     {siteConfig.personal.location.label}

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@dishant0406/dev-to": "^1.0.4",
+    "@moerat/liquid-glass": "0.1.0",
     "@solar-icons/react": "^2.7.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -27,8 +28,7 @@
     "server-only": "^0.0.1",
     "stick-it-up": "^0.4.0",
     "tailwind-merge": "^3.4.0",
-    "three": "^0.187.0",
-    "trazo-stickers": "^0.2.1"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

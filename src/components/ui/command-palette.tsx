@@ -12,6 +12,7 @@ import {
 } from "@/components/shared/site-icons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
+import { GlassSurface } from "@moerat/liquid-glass/react";
 import { Kbd } from "./kbd";
 import React, {
   useCallback,
@@ -444,7 +445,9 @@ export function CommandPalette({
                 }}
                 className="pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 max-sm:place-items-end max-sm:p-0"
               >
-              <motion.div
+              <GlassSurface
+                as={motion.div}
+                floating
                 initial={{ opacity: 0, scale: 0.98, y: 4 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98, y: 2 }}
@@ -453,8 +456,8 @@ export function CommandPalette({
                   ease: EASE,
                 }}
                 className={cn(
-                  "pointer-events-auto flex max-h-[min(56vh,432px)] w-full max-w-[27.5rem] flex-col overflow-hidden rounded-xl bg-muted text-foreground shadow-xl ring-1 ring-inset ring-border",
-                  "max-sm:rounded-b-none max-sm:rounded-t-xl",
+                  "pointer-events-auto flex max-h-[min(56vh,432px)] w-full max-w-[27.5rem] flex-col overflow-hidden rounded-3xl",
+                  "glass max-sm:rounded-b-none",
                   className,
                 )}
               >
@@ -530,7 +533,7 @@ export function CommandPalette({
                 <CommandPrimitive.List
                   ref={listRef}
                   style={{ scrollbarWidth: "none" }}
-                  className="mx-1.5 mb-1.5 mt-1 min-h-0 flex-initial overflow-y-auto overscroll-contain rounded-lg bg-card p-1.5 ring-1 ring-inset ring-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  className="mx-1.5 mb-1.5 mt-1 min-h-0 flex-initial overflow-y-auto overscroll-contain rounded-2xl p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
                   <motion.div
                     key={commandKey}
@@ -618,7 +621,7 @@ export function CommandPalette({
                   </span>
                 </div>
                 </CommandPrimitive>
-              </motion.div>
+              </GlassSurface>
               </div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>

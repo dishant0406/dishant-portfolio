@@ -138,7 +138,8 @@ Edge cases:
 
 1. `BlogPostPage` reads one dev.to article through `fetchBlogPostBySlug`.
 2. The page shows the publication date first.
-3. If the update time is later, the page also shows the update date.
+3. If the update time is later, the page also shows the update date. Days in `BULK_EDIT_DAYS` (`src/lib/api/devto.ts`) do not count as updates.
+   `cleanArticleHtml` also tidies the dev.to HTML: no "Originally published" line, no fullscreen buttons, ids on headings, own dev.to links point here.
 4. The author name links to `/#about`.
 5. The cover image uses high fetch priority when a cover exists.
 6. `RecentPosts` reads the cached article list.
@@ -153,13 +154,15 @@ Edge cases:
 - The dev.to list fails: the section does not render and the article still loads.
 - No allowed cover image exists: share metadata uses `site.blogOgImage`.
 - The article is missing: the page returns 404 with no canonical URL.
+- The duplicate Opus 4.7 post: it is not listed, and its address redirects (308) to the other copy.
 
 ## Response headers and sitemap dates
 
 1. `next.config.ts` adds security headers to every route.
 2. `sitemap.ts` lists the homepage, blog, and article URLs.
-3. Article entries do not include `lastmod` because the list feed cannot prove prose edit dates.
-4. Search Console reads the sitemap without errors or warnings.
+3. Article entries carry `lastmod`. It is the publish date, because the list feed has no edit date.
+4. `feed.xml/route.ts` serves the newest 30 posts as RSS.
+5. Search Console reads the sitemap without errors or warnings.
 
 Edge cases:
 
@@ -184,3 +187,49 @@ Edge cases:
 - The token expires: repeat the Google sign-in flow for `dishant5570@gmail.com`.
 - The global Google Cloud account changes: do not use it for this repository. Restore or keep `dishants@groww.in` as the global account.
 - The credential file is missing: the command stops before it reads another account.
+
+## How the glass shows up
+
+1. The page loads as normal HTML. Glass controls have a plain see-through background (`.glass` in `app/globals.css`).
+2. `GlassRoot` (`components/shared/glass-root.tsx`) mounts and the library loads its engine.
+3. Each `GlassSurface` registers itself. The footer Earth also sends its live picture to the glass (`feedsGlass` in `components/landing/model-canvas.tsx`). The header landscape does not, to save speed.
+4. As each control gets its glass, the library puts `data-lg-entered` on it, and its plain background goes away.
+5. Theme change: `GlassRoot` passes the new theme to the glass.
+
+Who draws what:
+
+| You see | File |
+|---|---|
+| Header icons and Blog tab | `shared/header-actions.tsx`, `shared/site-header.tsx` |
+| Tooltips | `ui/tooltip.tsx` |
+| Search popup | `ui/command-palette.tsx` |
+| Mobile bar | `landing/bottom-nav.tsx` |
+| Back to top | `shared/back-to-top.tsx` |
+| Read all articles | `landing/articles.tsx` |
+| Footer quote | `landing/footer-scene.tsx` |
+| Try again | `app/error.tsx`, `app/blog/error.tsx` |
+
+Edge cases:
+
+- **No WebGL2.** The library gives each control a solid see-through background. Buttons still work. Not tested by us.
+- **Engine slow or fails to load.** Each control keeps its plain background until its own glass is drawn.
+- **Reduced motion or reduced transparency.** The library has its own rules for these. Not tested by us.
+- **Mobile bar.** Two plain links. On a blog post "Blog" is highlighted and tapping it opens the list.
+- **"Read all articles" between the cards.** There is a small gap between the two card rows. The button sits in it and only covers card padding, not text.
+
+## Changing many articles on DEV at once
+
+The tools live next to the backup, outside the repo: `~/devto-backup-2026-12-22/`.
+
+1. `articles-original.json` is every article as it was on 22 December 2026.
+2. `node build-edits.mjs` writes `changes.json`. It publishes nothing.
+3. Put `DEVTO_API_KEY` in `.env.local`.
+4. Add the day you run it to `BULK_EDIT_DAYS` and deploy. The diagram pictures in `public/images/diagrams` go live with that deploy.
+5. `node apply-edits.mjs --slug <slug>` changes one article. Check it. Then `node apply-edits.mjs` does the rest.
+
+Edge cases:
+- Today is not in `BULK_EDIT_DAYS`: the script stops before any change.
+- A diagram picture does not load: the script stops.
+- The article changed on DEV since the backup: it is skipped.
+- The address, canonical link, tags or published state come back different: the script stops there.
+- Something looks wrong: `node apply-edits.mjs --restore <slug>` puts the old text back.

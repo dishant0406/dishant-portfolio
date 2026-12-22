@@ -253,3 +253,80 @@ We removed the optional GitHub star-count request. It often returned 403 and add
 We added HSTS, content-type protection, referrer policy, permissions policy, and frame protection. We rejected an enforced content security policy because analytics, inline scripts, fonts, images, and 3D code need a tested policy first.
 
 We store Search Console credentials in ignored `.gsc-cli/` files. The configuration uses `dishant5570@gmail.com`. The global Google Cloud account remains `dishants@groww.in`.
+
+## Liquid glass on the controls
+
+**What we chose.** The buttons and floating parts are drawn with `@moerat/liquid-glass` (pinned at `0.1.0`). That is the header pill and Blog tab, tooltips, the command palette, the mobile bar, back to top, "Read all articles", the footer quote and the two "Try again" buttons. Basically the library redraws the page on a canvas and bends it behind each of these.
+
+**What stays flat.** Cards, project and experience rows, skill chips, the section rail dashes, the drawn 404 page. There is only flat background behind them, so glass would add cost and show nothing.
+
+**One scene, on the whole body.** `shared/glass-root.tsx` wraps the site in one `GlassScene` with `captureRoot={document.body}`. Popups render straight into `<body>`, outside our wrapper, so without this they would have nothing to bend.
+
+**The 3D canvas.** The glass cannot see a canvas by itself. `ModelCanvas` calls `scene.addSource(canvas)`, and the Three.js renderer uses `preserveDrawingBuffer: true` so the frame is still there to copy. Without that setting the glass over the landscape was flat black.
+
+**Plain backing first.** The glass code loads after the page. Until then, the `.glass` rule in `globals.css` gives each control a plain see-through background. It switches off per control, using the `data-lg-entered` mark the library sets when that glass appears. We rejected a timer: it removed the backing before slow devices had drawn the glass, so header text was unreadable on the sky.
+
+**No text color on glass.** The library flips text to black or white to match what is behind. So the buttons set no color of their own and use `current` for hover fills.
+
+**Mobile bar.** The "Menu +" button and popup are gone. Two real links sit in one glass pill, always visible. Blog stays highlighted on a post page.
+- Rejected: the library's `GlassTabBar`. We tried it. It lit up "Home" on a blog post when nothing was selected, painted the selected sticker icon flat blue, and ate taps on the links.
+- Trade-off: no sliding lens between tabs.
+
+**Header tint.** The header pill and Blog tab get a 40% tint (`headerGlassTint`), so page text behind them does not fight the icons.
+
+**Rejected overall.**
+- Only the CSS `backdrop-filter` blur: no new package, but no bending.
+- Glass on every component: little to see on flat backgrounds, and more work per frame.
+
+**Trade-offs.**
+- About 30 KB more compressed script up front (817 KB to 844 KB on the home page), and the glass engine loads after that.
+- The library is very new (version 0.1.0).
+- Speed on a real phone, Safari and Firefox are not tested.
+
+## New home sticker
+
+The old house had a purple smudge inside, a floating yellow ball and a gap under the roof. The new one was made with `google/gemini-nano-banana-3` on OpenRouter, using the old house and the book stack as the style guide, on a green background that we then cut out.
+
+`public/images/portfolio-stickers/nav-home.svg` is a thin SVG around a 256px WebP. That keeps the same file name, so no code changed. Rejected: tracing it to vector shapes, which would need a new tool and lose the paint texture. Trade-off: it is not a true vector, so do not show it much bigger than 256px.
+
+## Speed pass (2026-12-22)
+
+Basically the home page was slow for two reasons: huge sticker drawings, and the glass reading the 3D picture back every frame. Every change was measured on a production build in real Chrome, set up like a mid phone (CPU 4x slower, 60 ms delay, 10 Mbps).
+
+**Stickers are small pictures now.** The contribution graph drew 80 or so stickers as inline vector art, up to 50 KB each, at 12 px. The same art was also in the JavaScript, with every other sticker in the package. Now they are 64 px WebP files in `public/images/stickers` (52 KB for all of them) and `trazo-stickers` is removed.
+- Rejected: keeping the package and importing fewer stickers. Its files are grouped by theme, so you get the whole group.
+- Trade-off: to add a sticker you have to make a new picture.
+
+**Only the footer scene feeds the glass.** This replaces "The 3D canvas" above. To bend a 3D scene the library copies it each frame and reads a pixel back, which makes the browser wait for the graphics chip. The header glass looks the same without the live feed, so only `footer-scene.tsx` passes `feedsGlass`.
+- Rejected: no feed at all. The bar and back-to-top button over the Earth turned solid.
+- Rejected: drawing the 3D at 30 frames a second, and `adaptive={false}` on the glass. Both measured no gain.
+
+**Pictures, models and sounds are cached for a day.** Before, the browser asked about each one on every visit. The names do not change when a file does, so a day, then "use the old copy while fetching the new one".
+- Rejected: a year-long cache. A replaced file would stay old for visitors.
+
+**Blog list links still load ahead.** We tried loading a post only when you reach for its link. It saved 200 KB but a phone tap took about 220 ms instead of 70, so we went back.
+
+**Not changed: the home page is still built on every request.** The GitHub token only exists on the server, not in the Docker build. The server takes about 16 ms locally. The live first byte is much slower (0.3 to 1.0 s from one machine), and a good part of that is setting up the secure connection. We did not find out how much is hosting.
+
+**Measured.** Old build and new build run in turns on the same machine (3 old runs, 2 new). Home page on a mid phone: full load 1,165 ms to 660 ms, HTML 230 KB to 68 KB, JavaScript 1,093 KB to 613 KB. Blog list and article pages did not change. Scrolling did not get faster: blocked time on the home page stayed around 190 ms, while the live site without glass had 0. Most of the stalls happen once, where the footer 3D scene loads. That is still open. The scroll rows of the last comparison cannot be trusted, because the test browser dropped to 30 frames a second on some runs.
+
+## SEO clean-up (2026-12-22)
+
+Basically the audit found junk in the article pages, wrong dates, and no links between posts. Code fixes what code can. The rest is an edit to the articles on DEV.
+
+**Clean the HTML in the site, not in DEV.** `cleanArticleHtml` removes the "Enter fullscreen mode" buttons and the empty heading links, and points our own dev.to links here. DEV adds these itself, so editing articles would not remove them.
+
+**A list of bulk edit days.** DEV marks a post as edited even when a script only changed a link. 90 posts said "Updated" on 11 November or 10 October. Those days are ignored.
+- Rejected: never show "Updated". Real updates matter.
+- Trade-off: a real edit on a listed day is hidden too. That is why the Rune post says "Update, 22 December 2026" in its own text.
+
+**Diagrams are pictures in the site.** DEV cannot draw mermaid. The pictures are in `public/images/diagrams`.
+- Rejected: linking mermaid.ink. 6 of 25 failed on the first try.
+- Rejected: adding the mermaid library to the site. It is heavy.
+- Trade-off: to change a diagram you have to make a new picture.
+
+**Also:** RSS at `/feed.xml`, `lastmod` in the sitemap, and the duplicate Opus 4.7 post now redirects to one copy.
+
+**Faster footer.** The footer Earth now builds its shaders in the background (`compileAsync`) and skips shader error checks. Blocked time while scrolling into the footer on a mid phone went from about 195 ms to 112 ms (7 runs each). This partly closes the open point above. What is left is mostly the glass copying the 3D picture.
+- Trade-off: a broken shader would no longer print its error in the console.
+

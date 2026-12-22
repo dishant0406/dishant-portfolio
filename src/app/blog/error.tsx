@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { GlassSurface } from '@moerat/liquid-glass/react';
 
 interface BlogErrorProps {
   error: Error & { digest?: string };
@@ -18,13 +19,15 @@ export default function BlogError({ error, reset }: BlogErrorProps): React.JSX.E
       <p className="text-sm text-muted-foreground">
         Check your connection and try again.
       </p>
-      <button
-        className="micro-transition font-mono text-xs text-muted-foreground hover:text-foreground"
+      <GlassSurface
+        as="button"
+        radius="capsule"
+        className="glass cursor-pointer rounded-full border px-4 py-2 font-mono text-xs active:scale-95"
         onClick={reset}
         type="button"
       >
         Try again
-      </button>
+      </GlassSurface>
     </section>
   );
 }

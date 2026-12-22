@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSurface } from "@moerat/liquid-glass/react";
 import { Fragment, useRef } from "react";
 import { motion, useInView, useReducedMotion, useSpring, type Variants } from "motion/react";
 import { ModelCanvas } from "@/components/landing/model-canvas";
@@ -63,6 +64,7 @@ export function FooterScene() {
         viewport={{ once: true, amount: 0.5, margin: "0px 0px -120px 0px" }}
         variants={{ visible: { transition: { staggerChildren: 0.16 } } }}
       >
+        <GlassSurface className="glass rounded-[28px] px-8 py-6">
         <figure className="max-w-sm text-center">
           <motion.blockquote
             className="text-balance font-serif text-2xl italic leading-snug text-foreground"
@@ -94,6 +96,7 @@ export function FooterScene() {
             {footerConfig.attribution}
           </motion.figcaption>
         </figure>
+        </GlassSurface>
 
         <motion.div
           data-reveal=""
@@ -177,6 +180,7 @@ export function FooterScene() {
           >
             {earthMounted ? (
               <ModelCanvas
+                feedsGlass
                 url="/models/earth.glb"
                 className="block h-full w-full"
                 fov={32}

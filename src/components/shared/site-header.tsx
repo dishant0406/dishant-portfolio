@@ -1,6 +1,7 @@
 "use client";
 
-import { HeaderActions } from "@/components/shared/header-actions";
+import { GlassSurface } from "@moerat/liquid-glass/react";
+import { HeaderActions, headerGlassTint } from "@/components/shared/header-actions";
 import { Logo } from "@/components/shared/logo";
 import { AltArrowRight } from "@/components/shared/site-icons";
 import { siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
@@ -42,18 +43,20 @@ export function SiteHeader({ projects }: { projects: Project[] }) {
           {siteNavigationItems.filter((item) => item.id !== "home").map((item) => {
             const active = isNavigationItemActive(item, pathname);
             return (
-              <Link
+              <GlassSurface
+                as={Link}
                 key={item.id}
                 href={item.href}
+                radius="capsule"
+                tint={headerGlassTint}
                 aria-current={active ? "location" : undefined}
-                data-active={active}
-                className={cn(styles.tab, item.id === "components" && styles.accent)}
+                className="glass group flex h-11 items-center rounded-full px-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <span className={styles.label}>{item.label}</span>
-                <span aria-hidden="true" className={styles.tile}>
-                  <item.Icon className="text-foreground" />
+                <span className="flex h-9 items-center gap-2 rounded-full px-3 micro-transition group-hover:bg-current/10 group-active:scale-95 group-aria-[current]:bg-current/15">
+                  {item.label}
+                  <item.Icon className="size-6" />
                 </span>
-              </Link>
+              </GlassSurface>
             );
           })}
         </div>

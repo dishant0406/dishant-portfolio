@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/landing/bottom-nav";
 import { BackToTop } from "@/components/shared/back-to-top";
 import { FrameGutters } from "@/components/shared/frame-gutters";
+import { GlassRoot } from "@/components/shared/glass-root";
 import { SiteHeader } from "@/components/shared/site-header";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -81,6 +82,7 @@ export default async function RootLayout({
     >
       <head>
         <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+        <link rel="alternate" type="application/rss+xml" title={meta.shortTitle} href="/feed.xml" />
         <script
           defer
           src="https://cloud.umami.is/script.js"
@@ -94,19 +96,21 @@ export default async function RootLayout({
         <JsonLd data={websiteJsonLd()} />
         <ThemeProvider>
           <TooltipProvider>
-            <div data-site-chrome="" className="contents">
-              <SiteHeader projects={projects} />
-              <FrameGutters />
-            </div>
-            <div data-site-frame="" className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
-              <div data-site-surface="" className="relative w-full border-x bg-muted/20">
-                {children}
-              </div>
+            <GlassRoot>
               <div data-site-chrome="" className="contents">
-                <BottomNav />
-                <BackToTop />
+                <SiteHeader projects={projects} />
+                <FrameGutters />
               </div>
-            </div>
+              <div data-site-frame="" className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
+                <div data-site-surface="" className="relative w-full border-x bg-muted/20">
+                  {children}
+                </div>
+                <div data-site-chrome="" className="contents">
+                  <BottomNav />
+                  <BackToTop />
+                </div>
+              </div>
+            </GlassRoot>
           </TooltipProvider>
         </ThemeProvider>
       </body>

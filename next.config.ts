@@ -49,10 +49,25 @@ const nextConfig: NextConfig = {
     cpus: 1,
   },
   async redirects() {
-    return wwwRedirect();
+    return [
+      // The same article was published twice. Send the copy to the one we keep.
+      {
+        source: '/blog/claude-opus-47-is-good-here-is-what-actually-changed-i4o',
+        destination: '/blog/claude-opus-47-the-update-that-changes-how-you-work-4glc',
+        permanent: true,
+      },
+      ...wwwRedirect(),
+    ];
   },
   async headers() {
+    // Pictures, 3D models and sounds in /public. Their names do not change when the file does, so
+    // browsers keep them for a day, then use the old copy while they fetch the new one.
+    const assetCache = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }];
+
     return [
+      { source: '/models/:path*', headers: assetCache },
+      { source: '/images/:path*', headers: assetCache },
+      { source: '/:file(.+\\.mp3)', headers: assetCache },
       {
         source: '/:path*',
         headers: [

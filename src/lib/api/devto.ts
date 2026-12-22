@@ -26,6 +26,16 @@ const MAX_PAGES = 5;
  */
 const ALLOWED_IMAGE_HOSTS = new Set(['media2.dev.to']);
 
+/**
+ * Days when a script touched many posts at once (canonical links, SEO clean-up).
+ * dev.to stamps `edited_at` for that too, but the words did not really change,
+ * so those days must not show as "Updated".
+ */
+const BULK_EDIT_DAYS = new Set(['2026-10-10', '2026-11-11', '2026-12-22']);
+
+/** A second copy of another post. It is hidden here and redirected in `next.config.ts`. */
+const DUPLICATE_SLUG = 'claude-opus-47-is-good-here-is-what-actually-changed-i4o';
+
 const client = new DevToClient({ apiKey: env.DEVTO_API_KEY || undefined });
 
 /**
@@ -56,6 +66,8 @@ function allowedImageUrl(url: string | null | undefined): string | undefined {
 function toBlogPost(article: Article): BlogPost {
   const coverImage = allowedImageUrl(article.cover_image) ?? allowedImageUrl(article.social_image);
   const publishedAt = article.published_at || article.created_at;
+  const editedAt =
+    article.edited_at && !BULK_EDIT_DAYS.has(article.edited_at.slice(0, 10)) ? article.edited_at : null;
 
   return {
     id: String(article.id),
@@ -66,7 +78,7 @@ function toBlogPost(article: Article): BlogPost {
     publishedAt,
     // `edited_at` is null until a post is edited, so the sitemap can tell an
     // updated post from an untouched one instead of guessing.
-    updatedAt: article.edited_at || publishedAt,
+    updatedAt: editedAt || publishedAt,
     readTimeInMinutes: article.reading_time_minutes,
     author: { name: article.user.name },
     tags: tagNames(article).map((name) => ({ name, slug: name })),
@@ -101,7 +113,7 @@ async function loadAllPosts(): Promise<BlogPost[]> {
     }
   }
 
-  return posts;
+  return posts.filter((post) => post.slug !== DUPLICATE_SLUG);
 }
 
 /**
@@ -154,17 +166,19 @@ export async function syncCanonicalUrls(): Promise<{ updated: string[]; failed: 
 }
 
 /**
- * dev.to posts open with a visible "Originally published at" line so readers on
- * dev.to can find the canonical copy. This site renders the same `body_html`,
- * where that line would point at the page the reader is already on, so the
- * opening paragraph is dropped. Only the first paragraph is considered, so a
- * later mention of the phrase in the prose is left alone.
+ * Makes dev.to's `body_html` fit this site:
+ * - drops the opening "Originally published at" line, which would point at this very page
+ * - drops the code block "fullscreen" buttons, which do nothing here and leave the
+ *   words "Enter fullscreen mode" in the text search engines read
+ * - turns the empty link inside each heading into an id on the heading
+ * - points links to our own dev.to copies at this site
  */
-function withoutSyndicationNote(html: string): string {
-  return html.replace(
-    /^\s*<p>\s*<em>\s*Originally published at[\s\S]*?<\/em>\s*<\/p>\s*/i,
-    '',
-  );
+function cleanArticleHtml(html: string): string {
+  return html
+    .replace(/^\s*<p>\s*<em>\s*Originally published at[\s\S]*?<\/em>\s*<\/p>\s*/i, '')
+    .replace(/<div class="highlight__panel js-actions-panel">[\s\S]*?<\/svg>\s*<\/div>\s*<\/div>/g, '')
+    .replace(/<h([1-6])>\s*<a name="([^"]*)" href="#[^"]*">\s*<\/a>\s*/g, '<h$1 id="$2">')
+    .replaceAll(`href="https://dev.to/${env.DEVTO_USERNAME}/`, `href="${siteUrl}/blog/`);
 }
 
 /** Returns null when the slug does not exist or is not published. */
@@ -182,6 +196,6 @@ export const fetchBlogPostBySlug = cache(async (slug: string): Promise<BlogPostD
 
   return {
     ...toBlogPost(article),
-    content: { html: withoutSyndicationNote(article.body_html) },
+    content: { html: cleanArticleHtml(article.body_html) },
   };
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSurface } from "@moerat/liquid-glass/react";
 import { Kbd } from "@/components/ui/kbd";
 import {
   Tooltip,
@@ -18,7 +19,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { navigationConfig } from "@/config/navigation";
 import type { Project } from "@/config/types";
 import { FaGithub } from "react-icons/fa6";
-import styles from "./site-header.module.css";
 
 const SiteCommandPalette = dynamic(
   () =>
@@ -27,6 +27,12 @@ const SiteCommandPalette = dynamic(
     ),
   { ssr: false },
 );
+
+// Makes the header glass a bit solid, so page text behind it does not fight the icons.
+export const headerGlassTint = "color-mix(in oklab, var(--background) 40%, transparent)";
+
+const iconButton =
+  "relative flex size-11 cursor-pointer items-center justify-center rounded-full micro-transition hover:bg-current/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2";
 
 function GitHubStarIcon() {
   return (
@@ -57,11 +63,9 @@ function GitHubNavLink() {
               repo_url: siteConfig.banner.openSourceUrl,
             });
           }}
-          className={`group ${styles.githubLink} outline-none`}
+          className={`group ${iconButton}`}
         >
-          <span className={styles.githubFace}>
-            <GitHubStarIcon />
-          </span>
+          <GitHubStarIcon />
         </Link>
       </TooltipTrigger>
       <TooltipContent><p>{siteConfig.banner.openSourceTooltip}</p></TooltipContent>
@@ -132,8 +136,9 @@ export function HeaderActions({ projects }: { projects: Project[] }) {
     <>
       <motion.div
         {...revealOnMount({ y: -10 })}
-        className="pointer-events-auto flex shrink-0 items-center"
+        className="pointer-events-auto shrink-0"
       >
+        <GlassSurface radius="capsule" tint={headerGlassTint} className="glass flex items-center rounded-full">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -143,9 +148,9 @@ export function HeaderActions({ projects }: { projects: Project[] }) {
                 setPaletteMounted(true);
                 setPaletteOpen(true);
               }}
-              className={`${styles.utility} ${styles.searchUtility} cursor-pointer`}
+              className={iconButton}
             >
-              <span className={styles.utilityFace}><Search className="size-[14.4px]" /></span>
+              <Search className="size-4" />
             </button>
           </TooltipTrigger>
           <TooltipContent>
@@ -159,9 +164,9 @@ export function HeaderActions({ projects }: { projects: Project[] }) {
               href={navigationConfig.sitemapHref}
               type="application/xml"
               aria-label={navigationConfig.sitemap}
-              className={`${styles.utility} cursor-pointer`}
+              className={iconButton}
             >
-              <span className={styles.utilityFace}><SiteMap className="size-[14.4px]" /></span>
+              <SiteMap className="size-4" />
             </a>
           </TooltipTrigger>
           <TooltipContent>
@@ -173,19 +178,18 @@ export function HeaderActions({ projects }: { projects: Project[] }) {
             <button
               type="button"
               aria-label={siteConfig.banner.themeToggleLabel}
-              className={`${styles.utility} cursor-pointer`}
+              className={iconButton}
               onClick={() => toggleTheme("button")}
             >
-              <span className={styles.utilityFace}>
-                <Sun className="size-[14.4px] rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0 motion-reduce:transition-none" />
-                <Moon className="absolute size-[14.4px] rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100 motion-reduce:transition-none" />
-              </span>
+                <Sun className="size-4 rotate-0 scale-100 transition-transform duration-300 dark:-rotate-90 dark:scale-0 motion-reduce:transition-none" />
+                <Moon className="absolute size-4 rotate-90 scale-0 transition-transform duration-300 dark:rotate-0 dark:scale-100 motion-reduce:transition-none" />
             </button>
           </TooltipTrigger>
           <TooltipContent>
             <p>{siteConfig.banner.themeTooltip} <Kbd>{siteConfig.banner.themeShortcut}</Kbd></p>
           </TooltipContent>
         </Tooltip>
+        </GlassSurface>
       </motion.div>
 
       <audio

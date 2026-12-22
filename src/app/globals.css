@@ -343,26 +343,10 @@ body:has([data-project-page]) [data-site-surface] {
   .micro-press:active {
     transform: scale(0.992);
   }
-  /* -------------------------------------------------------------------------
-     Liquid glass (components/landing/visitor-counter-odometer.tsx)
 
-     The no-WebGL take on Apple's liquid glass. The pane is a tinted frost:
-     a translucent theme background with a short blur and a saturation boost,
-     so the footer artwork behind it bleeds through as color instead of shape.
-     The specular rim is inset shadows, one highlight per edge, so no border
-     is added (§10). Chromium also paints SVG filter references inside
-     backdrop-filter, so there the backdrop bends through a turbulence
-     displacement map for the refraction. Everywhere else the tint and the
-     rim still read as glass, just without the wobble.
-  ------------------------------------------------------------------------- */
-  .liquid-glass {
-    background-color: color-mix(in oklab, var(--background) 55%, transparent);
-    -webkit-backdrop-filter: blur(3px) saturate(160%);
-    backdrop-filter: blur(3px) saturate(160%);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.35),
-      inset 0 -1px 0 0 rgb(255 255 255 / 0.14),
-      0 10px 28px -12px rgb(0 0 0 / 0.35);
+  /* A plain backing for glass controls until the glass engine draws each one. */
+  .glass:not([data-lg-entered], [data-lg-fallback]) {
+    background-color: color-mix(in oklab, var(--background) 78%, transparent);
   }
 
   /* -------------------------------------------------------------------------

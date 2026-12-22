@@ -1,33 +1,18 @@
-import {
-  asteriskDef,
-  flowerRedDef,
-  flowerYellowDef,
-  lightningBoltDef,
-  pinkDinoDef,
-  redCrabDef,
-  sixStarDef,
-  solidStarDef,
-  spiralDef,
-  starOutlineDef,
-  starfishDef,
-  sunBurstDef,
-  type StickerDef,
-} from "trazo-stickers/svg";
-
-export const githubRepoStickers: readonly StickerDef[] = [
-  sunBurstDef,
-  solidStarDef,
-  starfishDef,
-  lightningBoltDef,
-  flowerRedDef,
-  sixStarDef,
-  pinkDinoDef,
-  flowerYellowDef,
-  redCrabDef,
-  spiralDef,
-  asteriskDef,
-  starOutlineDef,
-];
+// Small pictures in public/images/stickers, made once from the trazo-stickers package (MIT).
+export const githubRepoStickers = [
+  "sun-burst",
+  "solid-star",
+  "starfish",
+  "lightning-bolt",
+  "flower-red",
+  "six-star",
+  "pink-dino",
+  "flower-yellow",
+  "red-crab",
+  "spiral",
+  "asterisk",
+  "star-outline",
+].map((name) => `/images/stickers/${name}.webp`);
 
 export const githubSectionConfig = {
   calendarLabel: "Daily GitHub contributions",
