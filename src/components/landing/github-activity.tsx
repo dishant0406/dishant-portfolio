@@ -37,8 +37,6 @@ const monthFormat = new Intl.DateTimeFormat("en-GB", {
 });
 const starFormat = new Intl.NumberFormat("en-US");
 
-type Phase = "idle" | "armed" | "shown";
-
 type DayLabel = ReturnType<typeof buildDayLabel>;
 
 type TooltipTarget = {
@@ -217,7 +215,6 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
     left: number;
     arrowLeft: number;
   } | null>(null);
-  const phaseRef = useRef<Phase>("idle");
   const wrapper = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -254,34 +251,26 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
     return map;
   }, [calendar.days]);
 
-  useEffect(() => {
-    if (scroller.current)
-      scroller.current.scrollLeft = scroller.current.scrollWidth;
-  }, [calendar.end]);
-
+  // Columns that are off screen at first wait, then pop in when you reach them.
+  // The observer reports positions for free. Measuring here would make the
+  // browser lay out the whole page while it is still starting.
   useEffect(() => {
     const node = grid.current;
-    if (!node) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      node.getBoundingClientRect().top < window.innerHeight
-    ) {
-      phaseRef.current = "idle";
-      delete node.dataset.phase;
+    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
-    }
-    if (phaseRef.current === "shown") return;
-    phaseRef.current = "armed";
-    node.dataset.phase = "armed";
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        phaseRef.current = "shown";
-        node.dataset.phase = "shown";
-        observer.disconnect();
+        if (node.dataset.phase !== "armed") {
+          // First report: a graph that is already on screen stays as it is.
+          if (entry.boundingClientRect.top < window.innerHeight)
+            observer.disconnect();
+          else node.dataset.phase = "armed";
+        } else if (entry.intersectionRatio >= 0.4) {
+          node.dataset.phase = "shown";
+          observer.disconnect();
+        }
       },
-      { threshold: 0.4 },
+      { threshold: [0, 0.4] },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -527,9 +516,10 @@ export function GitHubActivity({ calendar }: { calendar: ActivityCalendar }) {
       <div
         ref={scroller}
         onScroll={() => hideTooltip(true)}
-        className="no-scrollbar overflow-x-auto overflow-y-hidden overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // Reversed row: the graph starts scrolled to the newest week, with no script.
+        className="no-scrollbar flex flex-row-reverse overflow-x-auto overflow-y-hidden overscroll-x-contain pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="w-max min-w-full px-0.5">
+        <div className="w-max min-w-full shrink-0 px-0.5">
           <div
             className="relative mb-1 h-4 font-mono text-[10px] text-muted-foreground"
             aria-hidden="true"

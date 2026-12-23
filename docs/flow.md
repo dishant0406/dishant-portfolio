@@ -90,7 +90,7 @@ Edge cases:
 2. Followers and stars come from the GitHub REST API (`src/lib/github/repos.ts`). Stars are the sum over your public repos.
 3. Contributions and active days for the last 7 days come from the contribution calendar (`fetchGithubData`). The trend compares them with the 7 days before.
 4. The line chart under the numbers (`InsightsChart` in `src/components/landing/insights-chart.tsx`) plots two lines for the same 7 days: contributions (from the calendar) and pushes (public push events from `fetchPublicEvents`). You can hover, touch or use the arrow keys to read one day.
-5. The contribution graph (`GitHubSection`) uses the same calendar.
+5. The contribution graph (`GitHubSection`) uses the same calendar. It opens at the newest week: the scroller is a reversed flex row (`landing/github-activity.tsx`), so no script scrolls it. Columns off screen pop in when you reach them.
 
 Edge cases:
 - `PROFILE_G_TOKEN` is not set: Contributions and Active days show "No data", and the line chart is hidden. Followers and stars still show. The contribution graph is hidden.
@@ -192,7 +192,7 @@ Edge cases:
 
 1. The page loads as normal HTML. Glass controls have a plain see-through background (`.glass` in `app/globals.css`).
 2. `GlassRoot` (`components/shared/glass-root.tsx`) mounts and the library loads its engine.
-3. Each `GlassSurface` registers itself. The footer Earth also sends its live picture to the glass (`feedsGlass` in `components/landing/model-canvas.tsx`). The header landscape does not, to save speed.
+3. Each `GlassSurface` registers itself. The 3D scenes (header landscape and footer Earth) are not sent to the glass, to save speed. So the bar and back-to-top button look solid over the Earth.
 4. As each control gets its glass, the library puts `data-lg-entered` on it, and its plain background goes away.
 5. Theme change: `GlassRoot` passes the new theme to the glass.
 

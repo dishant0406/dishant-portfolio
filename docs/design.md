@@ -330,3 +330,23 @@ Basically the audit found junk in the article pages, wrong dates, and no links b
 **Faster footer.** The footer Earth now builds its shaders in the background (`compileAsync`) and skips shader error checks. Blocked time while scrolling into the footer on a mid phone went from about 195 ms to 112 ms (7 runs each). This partly closes the open point above. What is left is mostly the glass copying the 3D picture.
 - Trade-off: a broken shader would no longer print its error in the console.
 
+## Next.js 16.5.3 and a smoother home page (2026-12-23)
+
+Basically the live home page sometimes threw a hydration error (#418), and the footer was heavy.
+
+**Upgrade Next.js, 16.0.7 to 16.5.3.** The React inside 16.0.7 has a bug: if page data is still arriving while React is waking the page up, it can lose its place and redraw. [The fix](https://github.com/react/react/pull/35494) is in the React inside 16.5.3. Test: page sent in random small pieces with the CPU slowed. Before 10 failures in 40 loads, after 0 in 80.
+- `turbopackUseSystemTlsCerts` is gone from `next.config.ts`. The new version rejects it.
+- `eslint-config-next` stays at 16.0.5. The new rules flag `RecentPosts.tsx`, which is a separate job.
+
+**No 3D picture goes to the glass.** This replaces "Only the footer scene feeds the glass". The library checked the Earth canvas on every frame by reading a pixel back. With the CPU slowed 4x, the footer went from 62% idle to 93% idle without it.
+- Rejected: a one-line change inside the library that skips the check. It looks the same and removes most of the cost, but we would have to carry a patch on a 0.1.0 package and copy it into the Docker build.
+- The Earth area also has `data-lg-ignore`. Without it the library took one snapshot of the canvas and the bar sometimes showed that old, frozen planet.
+- Trade-off: the bottom bar and back-to-top button are solid over the Earth. To undo: remove that mark, pass the canvas to `useGlassScene().addSource` and set `preserveDrawingBuffer: true`.
+
+**The contribution graph needs no script to start at the right.** Setting `scrollLeft = scrollWidth` made the browser lay out the whole page in the middle of startup. A reversed flex row starts there by itself. The net gain was small, about 16 ms of blocking time on a slowed CPU, because the page is still laid out later. Checked in Chrome and in Safari on the iPhone simulator, not in Firefox.
+
+**Heading links stop below the header** (`scroll-margin-top` in `globals.css`).
+
+**New cost: repeat visits draw a bit later.** On a slowed CPU the home page first paint went from about 126 ms to 198 ms (10 runs each). First visits did not change. A trace showed more parsing and layout before the first paint. We did not find why.
+
+**Still open: the glass itself.** With the glass engine blocked, the home page has 0 ms of blocking time. With it, a bit over 200 ms on a slowed CPU. The library has no setting to start it later. Removing glass at load, or on phones, is a look decision and was not taken.

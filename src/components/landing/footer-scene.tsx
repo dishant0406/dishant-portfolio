@@ -151,6 +151,8 @@ export function FooterScene() {
       <motion.div
         ref={earthStageRef}
         aria-hidden="true"
+        // The glass must not photograph the Earth: it would keep one old, frozen picture of it.
+        data-lg-ignore=""
         data-reveal=""
         variants={earthVariants}
         initial="hidden"
@@ -180,7 +182,6 @@ export function FooterScene() {
           >
             {earthMounted ? (
               <ModelCanvas
-                feedsGlass
                 url="/models/earth.glb"
                 className="block h-full w-full"
                 fov={32}

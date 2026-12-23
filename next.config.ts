@@ -40,7 +40,6 @@ const nextConfig: NextConfig = {
     root: process.cwd(),
   },
   experimental: {
-    turbopackUseSystemTlsCerts: true,
     // Building the blog prerenders every post, and each one reads the dev.to
     // API. The SDK throttles per process, so Next's default of `cpus - 1`
     // workers each get their own budget and collectively blow past dev.to's

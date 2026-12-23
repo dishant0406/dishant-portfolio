@@ -674,6 +674,8 @@ body:has([data-project-page]) [data-site-surface] {
   color: var(--foreground);
   line-height: 1.2;
   margin: 2.25rem 0 0.75rem;
+  /* A heading link must land below the floating header, not under it. */
+  scroll-margin-top: 5.5rem;
 }
 
 .blog-content h1 {
